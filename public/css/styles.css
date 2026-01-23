@@ -246,7 +246,7 @@ li {
 
 .navbar__ul a {
   color: var(--color-text-primary);
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 500;
   text-decoration: none;
   transition: color 0.3s;
@@ -757,10 +757,6 @@ section[id]::before {
     margin: 0 auto;
   }
 
-  .navbar__ul a {
-    font-size: 1.8rem;
-  }
-
   .menu {
     opacity: 0;
   }
@@ -821,7 +817,7 @@ section[id]::before {
 /* Desktop (1024px+) */
 @media (min-width: 1024px) {
   .navbar__ul a {
-    font-size: 2rem;
+    font-size: 1.6rem;
   }
 
   .navbar__ul li {
