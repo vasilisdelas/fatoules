@@ -29,4 +29,4 @@ tmp/
 temp/
 
 # Config files
-public/js/config-local.js
+public/js/config.js
