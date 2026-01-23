@@ -28,5 +28,3 @@ build/
 tmp/
 temp/
 
-# Config files
-public/js/config.js
