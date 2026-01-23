@@ -1,5 +1,5 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { supabaseConfig } from './config.js';
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { supabaseConfig } from "./config-local.js";
 
 // Initialize Supabase client
 const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
@@ -16,7 +16,7 @@ const observer = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.1 }
+  { threshold: 0.1 },
 );
 
 // Initialize and display images
@@ -26,11 +26,11 @@ async function displayImages() {
   try {
     // List all files in the wedding-photos bucket
     const { data: files, error } = await supabase.storage
-      .from('wedding-photos')
-      .list('', {
+      .from("wedding-photos")
+      .list("", {
         limit: 1000,
         offset: 0,
-        sortBy: { column: 'created_at', order: 'desc' }
+        sortBy: { column: "created_at", order: "desc" },
       });
 
     if (error) {
@@ -45,10 +45,10 @@ async function displayImages() {
 
       try {
         const img = document.createElement("img");
-        
+
         // Get public URL for the image
         const { data: urlData } = supabase.storage
-          .from('wedding-photos')
+          .from("wedding-photos")
           .getPublicUrl(file.name);
 
         if (index < 20) {

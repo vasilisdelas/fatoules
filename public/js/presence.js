@@ -1,5 +1,5 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { supabaseConfig } from './config.js';
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { supabaseConfig } from "./config-local.js";
 
 // Initialize Supabase client
 const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
@@ -30,7 +30,7 @@ function setupSubmitForm() {
       "Last Name:",
       lastName,
       "Attending:",
-      toggle
+      toggle,
     );
 
     try {
@@ -43,18 +43,18 @@ function setupSubmitForm() {
       // Show submitting message
       const button = this.querySelector('button[type="submit"]');
       const originalText = button.textContent;
-      button.textContent = 'Submitting...';
+      button.textContent = "Submitting...";
       button.disabled = true;
 
       // Insert data into Supabase
       const { data, error } = await supabase
-        .from('rsvp_responses')
+        .from("rsvp_responses")
         .insert([
           {
             first_name: firstName,
             last_name: lastName,
-            attending: toggle
-          }
+            attending: toggle,
+          },
         ])
         .select();
 
@@ -71,9 +71,9 @@ function setupSubmitForm() {
     } catch (error) {
       console.error("Error saving data to Supabase:", error);
       alert("Error submitting form. Please try again.");
-      
+
       const button = form.querySelector('button[type="submit"]');
-      button.textContent = 'Send';
+      button.textContent = "Send";
       button.disabled = false;
     }
   });
