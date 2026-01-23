@@ -1,36 +1,14 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js";
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-} from "https://www.gstatic.com/firebasejs/9.0.0/firebase-storage.js";
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { supabaseConfig, uploadPassword } from './config.js';
 
-document.addEventListener("DOMContentLoaded", async () => {
-  try {
-    // Fetch Firebase configuration from the server
-    const configResponse = await fetch("/api/firebase-config");
-    if (!configResponse.ok) throw new Error("Failed to fetch Firebase config");
-    const firebaseConfig = await configResponse.json();
+// Initialize Supabase client
+const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
 
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    const storage = getStorage(app);
-
-    // Fetch common password from the server
-    const passwordResponse = await fetch("/api/common-password");
-    if (!passwordResponse.ok)
-      throw new Error("Failed to fetch common password");
-    const commonPassword = (await passwordResponse.json()).password;
-
-    // Set up the upload form
-    setupUploadForm(storage, commonPassword);
-  } catch (error) {
-    console.error("Error initializing Firebase or fetching config:", error);
-    console.log("Failed to load configuration.");
-  }
+document.addEventListener("DOMContentLoaded", () => {
+  setupUploadForm();
 });
 
-function setupUploadForm(storage, commonPassword) {
+function setupUploadForm() {
   document
     .getElementById("uploadForm")
     .addEventListener("submit", async function (e) {
@@ -41,7 +19,7 @@ function setupUploadForm(storage, commonPassword) {
       const fileInput = document.getElementById("photo");
       const files = fileInput.files;
 
-      if (password !== commonPassword) {
+      if (password !== uploadPassword) {
         alert("Incorrect password.");
         return;
       }
@@ -51,51 +29,69 @@ function setupUploadForm(storage, commonPassword) {
         return;
       }
 
-      // Array to hold promises of upload operations
-      let uploadPromises = [];
+      // Show uploading message
+      const button = this.querySelector('button[type="submit"]');
+      const originalText = button.textContent;
+      button.textContent = 'Uploading...';
+      button.disabled = true;
 
-      for (let i = 0; i < files.length; i++) {
-        let file = files[i];
-        if (file.size > 1 * 1024 * 1024) {
-          // 1 MB limit
-          console.log("File size exceeds 1 MB. Resizing image.");
-          try {
-            file = await resizeImage(file);
-          } catch (error) {
-            console.error("Error resizing image:", error);
-            alert("Error resizing image. Check console for details.");
-            return;
+      try {
+        // Array to hold promises of upload operations
+        const uploadPromises = [];
+
+        for (let i = 0; i < files.length; i++) {
+          let file = files[i];
+          
+          // Resize if needed
+          if (file.size > 1 * 1024 * 1024) {
+            // 1 MB limit
+            console.log("File size exceeds 1 MB. Resizing image.");
+            try {
+              file = await resizeImage(file);
+            } catch (error) {
+              console.error("Error resizing image:", error);
+              alert("Error resizing image. Check console for details.");
+              return;
+            }
           }
+
+          // Push upload promise to the array
+          uploadPromises.push(uploadFileToSupabase(file, name));
         }
 
-        // Push upload promise to the array
-        uploadPromises.push(uploadFileToFirebase(file, name, storage));
-      }
-
-      // Wait for all uploads to complete
-      try {
+        // Wait for all uploads to complete
         await Promise.all(uploadPromises);
         alert("All files uploaded successfully.");
+        document.getElementById("uploadForm").reset();
       } catch (error) {
         console.error("Error uploading files:", error);
         alert("Error uploading files. Check console for details.");
       } finally {
-        document.getElementById("uploadForm").reset(); // Reset the form after all uploads
+        button.textContent = originalText;
+        button.disabled = false;
       }
     });
 }
 
-function uploadFileToFirebase(file, name, storage) {
-  console.log("Uploading file:", file);
-  const storageRef = ref(storage, name + "_" + file.name); // WebP format will be included in file.name
-  return uploadBytes(storageRef, file)
-    .then(() => {
-      console.log("File uploaded successfully:", file.name);
-    })
-    .catch((error) => {
-      console.error("Error uploading file", error);
-      throw error; // Rethrow error to handle it in the submit handler
+async function uploadFileToSupabase(file, name) {
+  console.log("Uploading file:", file.name);
+  
+  const fileName = `${name}_${Date.now()}_${file.name}`;
+  
+  const { data, error } = await supabase.storage
+    .from('wedding-photos')
+    .upload(fileName, file, {
+      cacheControl: '3600',
+      upsert: false
     });
+
+  if (error) {
+    console.error("Error uploading file:", error);
+    throw error;
+  }
+
+  console.log("File uploaded successfully:", fileName);
+  return data;
 }
 
 async function resizeImage(file) {

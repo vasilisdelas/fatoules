@@ -1,30 +1,14 @@
-// presence.js
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-} from "https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore.js";
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { supabaseConfig } from './config.js';
 
-document.addEventListener("DOMContentLoaded", async () => {
-  try {
-    // Fetch Firebase configuration from the server
-    const configResponse = await fetch("/api/firebase-config");
-    if (!configResponse.ok) throw new Error("Failed to fetch Firebase config");
-    const firebaseConfig = await configResponse.json();
+// Initialize Supabase client
+const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
 
-    // Initialize Firebase directly using the fetched config
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app); // Initialize Firestore
-
-    setupSubmitForm(db); // Pass the Firestore `db` instance to the form setup function
-  } catch (error) {
-    console.error("Error initializing Firebase:", error);
-    alert("Failed to initialize Firebase. Check console for details.");
-  }
+document.addEventListener("DOMContentLoaded", () => {
+  setupSubmitForm();
 });
 
-function setupSubmitForm(db) {
+function setupSubmitForm() {
   const form = document.getElementById("submitForm");
 
   if (!form) {
@@ -45,7 +29,7 @@ function setupSubmitForm(db) {
       firstName,
       "Last Name:",
       lastName,
-      "Toggle:",
+      "Attending:",
       toggle
     );
 
@@ -56,19 +40,41 @@ function setupSubmitForm(db) {
         return;
       }
 
-      const docRef = await addDoc(collection(db, "responses"), {
-        firstName,
-        lastName,
-        toggle,
-        timestamp: new Date(),
-      });
+      // Show submitting message
+      const button = this.querySelector('button[type="submit"]');
+      const originalText = button.textContent;
+      button.textContent = 'Submitting...';
+      button.disabled = true;
 
-      console.log("Document written with ID:", docRef.id); // Debugging output
+      // Insert data into Supabase
+      const { data, error } = await supabase
+        .from('rsvp_responses')
+        .insert([
+          {
+            first_name: firstName,
+            last_name: lastName,
+            attending: toggle
+          }
+        ])
+        .select();
+
+      if (error) {
+        throw error;
+      }
+
+      console.log("RSVP submitted successfully:", data);
       alert("Form submitted successfully!");
-      form.reset(); // Optionally reset the form
+      form.reset(); // Reset the form
+
+      button.textContent = originalText;
+      button.disabled = false;
     } catch (error) {
-      console.error("Error saving data to Firestore:", error);
+      console.error("Error saving data to Supabase:", error);
       alert("Error submitting form. Please try again.");
+      
+      const button = form.querySelector('button[type="submit"]');
+      button.textContent = 'Send';
+      button.disabled = false;
     }
   });
 }
