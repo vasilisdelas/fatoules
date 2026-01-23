@@ -1,2 +1,32 @@
-/node_modules
-/.env
+# Environment variables
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# Dependencies (if you add any)
+node_modules/
+
+# Build outputs (not needed for static site, but just in case)
+dist/
+build/
+
+# Temporary files
+tmp/
+temp/
+
+# Config files
+public/js/config.js
