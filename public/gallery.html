@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fatoules</title>
+    <title>Fatoules - Gallery</title>
     <link rel="icon" href="./icons/heart.svg" type="image/x-icon" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,12 +46,15 @@
       </ul>
     </nav>
 
+    <!-- Gallery Grid -->
     <div id="gallery" class="gallery"></div>
 
-    <!-- The Modal -->
+    <!-- Enhanced Modal with Navigation -->
     <div id="myModal" class="modal">
       <span class="close">&times;</span>
-      <img class="modal-content" id="img01" />
+      <button id="prevBtn" class="modal-nav" style="display:none;">❮</button>
+      <img class="modal-content" id="img01" alt="Gallery image" />
+      <button id="nextBtn" class="modal-nav" style="display:none;">❯</button>
       <div id="caption"></div>
     </div>
 

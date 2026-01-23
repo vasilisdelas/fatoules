@@ -2,7 +2,7 @@ const collapsibles = document.querySelectorAll(".collapsible");
 collapsibles.forEach((item) =>
   item.addEventListener("click", function () {
     this.classList.toggle("collapsible--expanded");
-  })
+  }),
 );
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -28,6 +28,13 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   });
+
+  // Update copyright year automatically
+  const copyrightElement = document.querySelector(".copyright");
+  if (copyrightElement) {
+    const currentYear = new Date().getFullYear();
+    copyrightElement.innerHTML = `&copy;${currentYear} All Rights Reserved.`;
+  }
 });
 
 document.getElementById("menu-toggle").addEventListener("click", function (e) {
