@@ -1,8 +1,12 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { supabaseConfig, uploadPassword } from "./config.js";
 
-// Initialize Supabase client
-const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
+const supabaseConfig = {
+  url: "https://xvmfcfdetcmqxmwbfjgg.supabase.co",
+  anonKey:
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2bWZjZmRldGNtcXhtd2JmamdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxMDI2NTYsImV4cCI6MjA4NDY3ODY1Nn0.JAVkgSxSulXKQzsjeA0YaslU_yUh7c9b1LtMZxYP0AM",
+};
+const uploadPassword = "f4toul3s";
 
 // Greek to English transliteration map
 const greekToEnglish = {
